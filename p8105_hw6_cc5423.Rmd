@@ -1,0 +1,7 @@
+---
+title: "p8105_hw6_cc5423"
+author: "Christina Chen"
+date: "2026-12-01"
+output: github_document
+---
+
