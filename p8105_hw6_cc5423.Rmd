@@ -116,6 +116,33 @@ beta_df |>
 This distribution no longer looks like a normal distribution. Most of the bootstrap samples' values center around 0, resulting in one massive bar there and much tinier bars next to it. There are likely some samples whose values are in the extremes but cannot be seen due to how few there are. 
 
 
+Identify the 2.5% and 97.5% quantiles to provide a 95% confidence interval for r-hat squared:
+```{r}
+r_ci =
+  r_squared_df |>
+  summarize(
+    lower_ci = quantile(r_squared, 0.025, na.rm = TRUE),
+    upper_ci = quantile(r_squared, 0.975, na.rm = TRUE)
+  )
+
+r_ci
+```
+
+Identify the 2.5% and 97.5% quantiles to provide a 95% confidence interval for the beta measure:
+```{r}
+beta_ci =
+  beta_df |>
+  summarize(
+    lower_ci = quantile(beta_measure, 0.025, na.rm = TRUE),
+    upper_ci = quantile(beta_measure, 0.975, na.rm = TRUE)
+  )
+
+beta_ci
+```
+
+
+
+
 
 
 
