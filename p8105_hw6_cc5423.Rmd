@@ -64,16 +64,48 @@ boot_strap_df =
     results_glance = map(model_fit, broom::glance)
   )
 ```
+We have r-hat squared in the column labeled `r.squared` from `broom::glance`. We have beta-tmin and beta-prcp in the column labeled `statistic` from `broom::tidy`. 
 
-Produce estimates of r-hat squared and beta-tmin-hat/beta-prcp-hat:
+
+Produce estimates of r-hat squared and beta-tmin/beta-prcp and plot the distribution of these estimates, then combining them into a dataframe:
 
 ```{r}
-boot_strap_df |> 
-  select(strap_number, results_tidy, results_glance) |> 
-  unnest(results_tidy, results_glance) |> 
+r_squared_df =
+  boot_strap_df |> 
+  select(strap_number, results_glance) |> 
+  unnest(results_glance) |> 
+  select(strap_number, r_squared = r.squared)
+
+beta_df =
+  boot_strap_df |> 
+  select(strap_number, results_tidy) |>
+  unnest(results_tidy) |>
+  filter(term %in% c("tmin", "prcp")) |>
+  select(strap_number, term, estimate) |>
   pivot_wider(names_from = term, values_from = estimate) |>
-  mutate(beta_measure = tmin / prcp)
+  mutate(beta_measure = tmin / prcp) |>
+  select(strap_number, beta_measure)
 ```
+
+Plot the distributions of r-hat squared:
+```{r}
+r_squared_df |>
+  ggplot(aes(x = r_squared)) +
+  geom_histogram() +
+  labs(
+    title = "Distribution of r-hat squared among bootstrap samples",
+    x = "R-hat squared",
+    y = "Count",
+  )
+```
+
+The distribution of r-hat squared looks approximately normal (if not slightly left skewed). The curve is centered around 0.915, which is around 91.5%. That means that for a large portion of the bootstrap samples, the variation in `tmax` is mostly explained by `tmin` and `prcp`. 
+
+
+
+
+
+
 
 
 
