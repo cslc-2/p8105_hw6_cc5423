@@ -197,6 +197,27 @@ rmse(wiggly_mod, test_df)
 ```
 I created three different regression models: `linear_mod`, `smooth_mod`, and `wiggly_mod` to see which one fit best. For `wiggly_mod`, I needed to check the number of distinct values to set the k in the function, so I did that first. Based on the RMSEs, `smooth_mod`, which is a generalized linear model (GAM) that fits a curve to the data, seems to fit best, as its RMSE is the lowest out of all 3 models at `r rmse(smooth_mod, test_df)`. Thus, using a combination of hypothesized factors and testing of model fit, I came up with the `wiggly_mod` model that looks at baby's head circumference at birth, baby's length at birth, malformations, mom's age, previous low birthweight babies, smoking, and weight gain during pregnancy.
 
+Comparing my model to two others, one using length at birth and gestational age as predictors (main effects only). Creating this first model:
+```{r}
+model_1 = lm(bwt ~ blength + gaweeks, data = train_df)
+```
+
+Creating the second model for comparison, using head circumference, length, sex, and all interactions (including the three-way interaction) between these:
+```{r}
+model_2 = lm(bwt ~ bhead * blength * babysex, data = train_df)
+```
+
+Using cross-validation to compare my model to these two models:
+```{r}
+rmse(smooth_mod, test_df)
+rmse(model_1, test_df)
+rmse(model_2, test_df)
+```
+
+Looking at the resulting RMSEs, my model still seems to fit the best across all three models. Its RMSE is the lowest at `r rmse(smooth_mod, test_df)` still. The first model seems to fit the worst. This makes sense, as it only takes into account length at birth and gestational age, which are only two factors out of the many provided in prior research that can affect birthweight. Prior research already shows that factors for birthweight are extremely complex. The second model fits better than the first, but mine still outperforms it in this comparison. 
+
+
+
 
 
 
