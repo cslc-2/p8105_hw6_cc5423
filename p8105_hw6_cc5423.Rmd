@@ -140,6 +140,35 @@ beta_ci =
 beta_ci
 ```
 
+# Problem 3
+
+Read in and tidy dataset:
+```{r}
+birthweight_df = 
+  read_csv("./data/birthweight.csv", na = c("", "NA", ".")) |> 
+  mutate(
+    babysex = as.factor(recode(babysex, `1` = "male", `2` = "female")),
+    frace = as.factor(recode(frace, `1` = "White", `2` = "Black", `3` = "Asian", `4` = "Puerto Rican", `8` = "Other", `9` = "Unknown")),
+    mrace = as.factor(recode(mrace, `1` = "White", `2` = "Black", `3` = "Asian", `4` = "Puerto Rican", `8` = "Other")),
+    malform = as.factor(recode(malform, `0` = "absent", `1` = "present"))
+  )
+```
+
+* Variable names already match the provided codebook in the problem. No need for further cleaning.
+* Converted baby's sex `babysex`, father's race `frace`, mother's race `mrace`, and presence of malformations `malform` from numeric to factor variables, since those are categorical variables.
+
+Checking for missing values:
+```{r}
+colSums(is.na(birthweight_df))
+```
+
+There are no missing values in any of the variables!
+
+
+
+
+
+
 
 
 
