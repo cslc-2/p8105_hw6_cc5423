@@ -31,8 +31,15 @@ set.seed(5423)
 
 # Problem 1
 
-# Problem 2
+Reading in homocide dataset:
+```{r}
+url = "https://raw.githubusercontent.com/washingtonpost/data-homicides/master/homicide-data.csv"
 
+homicides_df = read.csv(url)
+```
+
+
+# Problem 2
 
 Filter and tidy the weather data so it only has Central Park information:
 ```{r}
@@ -214,7 +221,7 @@ rmse(model_1, test_df)
 rmse(model_2, test_df)
 ```
 
-Looking at the resulting RMSEs, my model still seems to fit the best across all three models. Its RMSE is the lowest at `r rmse(smooth_mod, test_df)` still. The first model seems to fit the worst. This makes sense, as it only takes into account length at birth and gestational age, which are only two factors out of the many provided in prior research that can affect birthweight. Prior research already shows that factors for birthweight are extremely complex. The second model fits better than the first, but mine still outperforms it in this comparison. 
+Looking at the resulting RMSEs, my model still seems to fit the best across all three models. Its RMSE is the lowest at `r rmse(smooth_mod, test_df)` still. The first model seems to fit the worst. This makes sense, as it only takes into account length at birth and gestational age, which are only two factors out of the many provided in prior research that can affect birthweight. Prior research already shows that factors for birthweight are extremely complex. The second model fits better than the first, but mine still outperforms it in this comparison. This also makes sense, as it is unlikely that linear regression models are the best fit for a relationship as complex as that between these factors and birthweight. 
 
 
 
