@@ -31,7 +31,7 @@ scale_fill_discrete = scale_fill_viridis_d
 # Problem 2
 
 
-Filter and tidy the weather data so it only has Central Park information. 
+Filter and tidy the weather data so it only has Central Park information:
 ```{r}
 data("weather_df")
 
@@ -39,4 +39,25 @@ weather_df =
   weather_df |> 
   filter(name == "CentralPark_NY")
 ```
+
+Create a bootstrapping function:
+```{r}
+draw_boot_sample = function(df) {
+  
+  sample_frac(df, replace = TRUE)
+  
+}
+```
+
+Draw 5000 bootstrap samples:
+```{r}
+boot_strap_df =
+  tibble(
+    strap_number = 1:5000
+  ) |> 
+  mutate(
+    strap_sample = map(strap_number, \(i) draw_boot_sample(weather_df))
+  )
+```
+
 
