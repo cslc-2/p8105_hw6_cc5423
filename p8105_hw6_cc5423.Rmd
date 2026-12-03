@@ -39,6 +39,7 @@ Data cleaning and tidying:
 homicides_df =
   homicides_df |> 
   mutate(
+    state = recode(state, "wI" = "WI"),
     city_state = str_c(city, state, sep = ", "),
     solved = recode(disposition, "Closed by arrest" = 1, "Closed without arrest" = 0, "Open/No arrest" = 0),
     victim_age = as.numeric(victim_age)
@@ -49,6 +50,7 @@ homicides_df =
   )
 ```
 
+* Edit the one `state` value for Wisconsin that is miscapitalized
 * Create a `city_state` variable (e.g. “Baltimore, MD”)
 * Create a binary variable `solved` indicating whether the homicide is solved. 1 = resolved, 0 = unresolved. 
 * Omit cities Dallas, TX; Phoenix, AZ; and Kansas City, MO, as these don’t report victim race. 
