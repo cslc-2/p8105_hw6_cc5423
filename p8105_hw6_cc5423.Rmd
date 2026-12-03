@@ -40,7 +40,7 @@ homicides_df = read.csv(url)
 ```
 
 Data cleaning and tidying:
-```{r}
+```{r warning = F}
 homicides_df =
   homicides_df |> 
   mutate(
@@ -55,23 +55,48 @@ homicides_df =
 ```
 
 * Create a `city_state` variable (e.g. “Baltimore, MD”)
-* Create a binary variable `solved` indicating whether the homicide is solved. 
+* Create a binary variable `solved` indicating whether the homicide is solved. 1 = resolved, 0 = unresolved. 
 * Omit cities Dallas, TX; Phoenix, AZ; and Kansas City, MO, as these don’t report victim race. 
 * Also omit Tulsa, AL – this is a data entry mistake. 
 * Limit my analysis those for whom `victim_race` is White or Black. 
-* Make `victim_age` numeric
+* Make `victim_age` numeric.
 
 For the city of Baltimore, MD, use the glm function to fit a logistic regression with resolved vs unresolved as the outcome and victim age, sex and race as predictors:
-```{r}
+```{r warning = F}
 baltimore_df =
   homicides_df |>
   filter(city_state == "Baltimore, MD")
 
 fit =
   glm(solved ~ victim_age + victim_sex + victim_race, data = baltimore_df) |> 
-  broom::tidy()
+  broom::tidy(conf.int = TRUE) |> 
+  mutate(
+    or = exp(estimate),
+    low_ci = exp(conf.low),
+    upper_ci = exp(conf.high)
+  )
+```
 
-fit
+Output of glm saved as `fit`. I then obtained the confidence intervals of the estimate using `broom::tidy` and exponeniated the estimates and confidence intervals to get the odds ratio and its confidence interval. 
+
+```{r warning = F}
+analysis_df =
+  homicides_df |> 
+  group_by(city_state) |> 
+  nest() |> 
+  mutate(
+    fits = map(data, \(df) glm(solved ~ victim_age + victim_sex + victim_race, data = df)),
+    results = map(fits, \(x) {
+        broom::tidy(x, conf.int = TRUE) |>
+          mutate(
+            or = exp(estimate),
+            low_ci = exp(conf.low),
+            upper_ci = exp(conf.high)
+          )
+      }
+  )) |> 
+  select(city_state, results) |> 
+  unnest()
 ```
 
 
