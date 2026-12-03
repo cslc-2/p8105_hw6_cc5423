@@ -9,6 +9,7 @@ library(tidyverse)
 library(p8105.datasets)
 library(modelr)  
 library(mgcv) 
+library(stringr)
 
 knitr::opts_chunk$set(
   fig.width = 6,
@@ -37,6 +38,42 @@ url = "https://raw.githubusercontent.com/washingtonpost/data-homicides/master/ho
 
 homicides_df = read.csv(url)
 ```
+
+Data cleaning and tidying:
+```{r}
+homicides_df =
+  homicides_df |> 
+  mutate(
+    city_state = str_c(city, state, sep = ", "),
+    solved = recode(disposition, "Closed by arrest" = 1, "Closed without arrest" = 0, "Open/No arrest" = 0),
+    victim_age = as.numeric(victim_age)
+  ) |> 
+  filter(
+    !city_state %in% c("Dallas, TX", "Phoenix, AZ", "Kansas City, MO", "Tulsa, AL"),
+    victim_race %in% c("White", "Black")
+  )
+```
+
+* Create a `city_state` variable (e.g. “Baltimore, MD”)
+* Create a binary variable `solved` indicating whether the homicide is solved. 
+* Omit cities Dallas, TX; Phoenix, AZ; and Kansas City, MO, as these don’t report victim race. 
+* Also omit Tulsa, AL – this is a data entry mistake. 
+* Limit my analysis those for whom `victim_race` is White or Black. 
+* Make `victim_age` numeric
+
+For the city of Baltimore, MD, use the glm function to fit a logistic regression with resolved vs unresolved as the outcome and victim age, sex and race as predictors:
+```{r}
+baltimore_df =
+  homicides_df |>
+  filter(city_state == "Baltimore, MD")
+
+fit =
+  glm(solved ~ victim_age + victim_sex + victim_race, data = baltimore_df) |> 
+  broom::tidy()
+
+fit
+```
+
 
 
 # Problem 2
